@@ -2,97 +2,63 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">    
-    <title>Mind Gams App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mind Games App</title>
     <style>
-        body {
-            background-color: blanchedalmond;            
-        }
-        h1 {
-            font-family: 'Courier New', Courier, monospace;
-            color: red;
-            text-align: center;
-        }
-        main {
-            max-width: 500px;
-            margin: 0 auto;
-        }
-        table {
-            border: 2px solid gray;
-            width: 500px;
-        }
-        main table tr {
-            font-size: 3rem;
-        }
-        td input {
-            height: 50px;
-            width: 100px;
-            text-align: center;
-        }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 16px; background-color: blanchedalmond; text-align: center; }
+        h1 { font-family: 'Courier New', Courier, monospace; color: red; }
+        form { max-width: 500px; margin: 0 auto; padding: 16px; border: 2px solid gray; }
+        .sum { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: clamp(1.8rem, 9vw, 3rem); }
+        input { width: 100px; height: 52px; font-size: 1.5rem; text-align: center; }
+        button { width: 100%; height: 48px; margin-top: 16px; font-size: 1.2rem; }
+        #emoji { font-size: 5rem; min-height: 6rem; }
     </style>
 </head>
 <body>
-    <header>
-        <h1 id="banner">Kobby Games</h1>
-    </header>
+    <h1>Kobby Games</h1>
 
-    <main>
-        <table>
-            <td id="no1">4</td>
-            <td>+</td>
-            <td id="no2">7</td>
-            <td>=</td>
-            <td><input type="number" name="" id="answer"></td>
-            <td id="submit"><input type="button" value="submit"></td>
-        </table>
-    </main>
+    <form id="game">
+        <div class="sum">
+            <span id="no1"></span><span>+</span><span id="no2"></span><span>=</span>
+            <input type="number" inputmode="numeric" id="answer" aria-label="Your answer" required>
+        </div>
+        <button>Submit</button>
+    </form>
 
-    <h1 id="verdict"></h1>
-    <h1> <span id="points">0</span> point(s) </h1>
+    <div id="emoji" aria-hidden="true"></div>
+    <h1 id="verdict" aria-live="polite"></h1>
+    <h1><span id="points">0</span> point(s)</h1>
 
     <script>
-        let no1 = document.getElementById('no1')
-        let no2 = document.getElementById('no2')
-        let answer = document.getElementById('answer')
-        let submit = document.getElementById('submit')
-        let verdict = document.getElementById('verdict')
-        let points = document.getElementById('points')
+        const $ = id => document.getElementById(id)
+        let wrong = 0, score = 0
 
         function ranNumbers () {
-            let ran1 = Math.round((Math.random() * 100))
-            let ran2 = Math.round((Math.random() * 100))
-            no1.innerHTML = ran1   //no1 value
-            no2.innerHTML = ran2
-        }   
-
-        submit.addEventListener('click' , checkAnswer , false)
-
-        let discourage = 0;
-        let holdPoints = 0;
-
-        function checkAnswer () {
-            let finalAnswer = +no1.innerHTML + (+no2.innerHTML)  
-            ranNumbers()
-
-            if(finalAnswer == +answer.value){
-                verdict.innerHTML = "Good job"
-                holdPoints += 1;
-                points.innerHTML = holdPoints 
-            } else {
-                verdict.innerHTML = "Incorrect"
-                discourage += 1;
-                holdPoints -= 1;
-                points.innerHTML = holdPoints                 
-            }
-
-            if(discourage == 5) {
-                verdict.innerHTML = "That's very poor"
-            }
-            answer.value =""
+            $('no1').textContent = Math.round(Math.random() * 100)
+            $('no2').textContent = Math.round(Math.random() * 100)
         }
 
-        
+        $('game').addEventListener('submit', event => {
+            event.preventDefault()
+            const correct = +$('no1').textContent + +$('no2').textContent === +$('answer').value
+
+            if (correct) {
+                score += 1
+                $('emoji').textContent = '😄'
+                $('verdict').textContent = 'Good job'
+            } else {
+                score -= 1
+                wrong += 1
+                $('emoji').textContent = '😢'
+                $('verdict').textContent = wrong === 5 ? "That's very poor" : 'Incorrect'
+            }
+
+            $('points').textContent = score
+            $('answer').value = ''
+            ranNumbers()
+        })
+
         ranNumbers()
     </script>
 </body>
